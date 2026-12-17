@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daily Report Mekanik - Site Project AGM 101</title>
+  <link rel="stylesheet" href="style.css" />
+  <!-- Library untuk Export JPEG & PDF -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Toolbar Aksi (Otomatis disembunyikan saat Print / Export) -->
+  <div class="toolbar no-print">
+    <div class="toolbar-title">
+      <strong>Form Daily Report Mekanik</strong>
+      <span>Site Project AGM 101</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn btn-secondary" onclick="addRow()">+ Tambah Unit</button>
+      <button type="button" class="btn btn-warning" onclick="resetForm()">Reset</button>
+      <button type="button" class="btn btn-primary" onclick="window.print()">Print</button>
+      <button type="button" class="btn btn-success" onclick="exportJPEG()">Download JPEG</button>
+      <button type="button" class="btn btn-danger" onclick="exportPDF()">Download PDF</button>
+    </div>
+  </div>
+
+  <!-- Lembar Dokumen A4 -->
+  <div class="page-wrapper">
+    <div id="report-area" class="report-sheet">
+
+      <!-- Header -->
+      <div class="report-header">
+        <div class="header-left">
+          <h1>DAILY REPORT MEKANIK</h1>
+          <h2>SITE PROJECT AGM 101</h2>
+        </div>
+        <div class="header-meta">
+          <div class="meta-row">
+            <label for="tanggal">Tanggal:</label>
+            <input type="date" id="tanggal" />
+          </div>
+          <div class="meta-row">
+            <label for="shift">Shift:</label>
+            <select id="shift">
+              <option value="Shift 1 (Siang)">Shift 1 (Siang)</option>
+              <option value="Shift 2 (Malam)">Shift 2 (Malam)</option>
+              <option value="Non-Shift">Non-Shift</option>
+            </select>
+          </div>
+          <div class="meta-row">
+            <label for="site">Site:</label>
+            <input type="text" id="site" value="Workshop RF 101 AGM" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Unit -->
+      <div class="summary-grid">
+        <div class="summary-card card-total">
+          <span class="label">Total Unit</span>
+          <div class="value-wrap">
+            <input type="number" id="sum-total" min="0" value="12" />
+            <span>Unit</span>
+          </div>
+        </div>
+        <div class="summary-card card-ready">
+          <span class="label">Unit Ready</span>
+          <div class="value-wrap">
+            <input type="number" id="sum-ready" min="0" value="0" />
+            <span>Unit</span>
+          </div>
+        </div>
+        <div class="summary-card card-bd">
+          <span class="label">Unit BD</span>
+          <div class="value-wrap">
+            <input type="number" id="sum-bd" min="0" value="0" />
+            <span>Unit</span>
+          </div>
+        </div>
+        <div class="summary-card card-standby">
+          <span class="label">Unit Standby</span>
+          <div class="value-wrap">
+            <input type="number" id="sum-standby" min="0" value="0" />
+            <span>Unit</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabel Unit -->
+      <div class="table-container">
+        <table id="unit-table">
+          <thead>
+            <tr>
+              <th style="width: 6%;">No</th>
+              <th style="width: 24%;">Kode Unit</th>
+              <th style="width: 22%;">Status</th>
+              <th style="width: 44%;">Keterangan</th>
+              <th class="no-print col-action" style="width: 4%;">Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="unit-tbody">
+            <!-- Diisi otomatis oleh script.js -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Bagian Note -->
+      <div class="note-section">
+        <div class="note-title">Note:</div>
+        <div class="note-grid">
+          <div class="note-item">
+            <label for="note-schedule">Unit Schedule:</label>
+            <input type="number" id="note-schedule" min="0" value="0" />
+            <span>Unit</span>
+          </div>
+          <div class="note-item">
+            <label for="note-rfu">Unit RFU:</label>
+            <input type="number" id="note-rfu" min="0" value="0" />
+            <span>Unit</span>
+          </div>
+          <div class="note-item">
+            <label for="note-unschedule">Unit Unschedule:</label>
+            <input type="number" id="note-unschedule" min="0" value="0" />
+            <span>Unit</span>
+          </div>
+          <div class="note-item">
+            <label for="note-standby">Unit Standby:</label>
+            <input type="number" id="note-standby" min="0" value="0" />
+            <span>Unit</span>
+          </div>
+        </div>
+        <div class="catatan-box">
+          <label for="catatan-mekanik">Catatan Mekanik</label>
+          <textarea id="catatan-mekanik" rows="3" placeholder="Tulis catatan tambahan atau rekomendasi perbaikan di sini..."></textarea>
+        </div>
+      </div>
+
+      <!-- Tanda Tangan -->
+      <div class="signature-section">
+        <div class="sig-box">
+          <div class="sig-role">Dilaporkan oleh,</div>
+          <div class="sig-space"></div>
+          <input type="text" class="sig-name" value="Zainal" />
+          <div class="sig-title">Mekanik</div>
+        </div>
+        <div class="sig-box">
+          <div class="sig-role">Diketahui oleh,</div>
+          <div class="sig-space"></div>
+          <input type="text" class="sig-name" value="Hendra Listiawan" />
+          <div class="sig-title">Kepala Mekanik</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
