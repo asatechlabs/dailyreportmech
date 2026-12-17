@@ -1,177 +1,459 @@
-// Data awal 12 unit sesuai draft
-const defaultUnits = [
-  "MCT 01/RF 16-050",
-  "MCT 02/RF 16-051",
-  "MCT 03/RF 16-052",
-  "MCT 04/RF 16-053",
-  "MCT 05/RF 16-054",
-  "MCT 06/RF 16-055",
-  "MCT 07/RF 16-056",
-  "MCT 08/RF 16-057",
-  "MCT 09/RF 16-058",
-  "MCT 10/RF 16-059",
-  "MCT 11/RF 16-060",
-  "MCT 12/RF 16-061"
-];
-
-document.addEventListener("DOMContentLoaded", () => {
-  setTodayDate();
-  initTable();
-});
-
-function setTodayDate() {
-  const today = new Date().toISOString().split("T")[0];
-  document.getElementById("tanggal").value = today;
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-function initTable() {
-  const tbody = document.getElementById("unit-tbody");
-  tbody.innerHTML = "";
-  defaultUnits.forEach((kode) => addRow(kode, "", ""));
-  updateSummary();
+body {
+  background-color: #eef1f5;
+  color: #1f2937;
+  padding-bottom: 40px;
 }
 
-function addRow(kode = "", status = "", ket = "") {
-  const tbody = document.getElementById("unit-tbody");
-  const tr = document.createElement("tr");
-
-  tr.innerHTML = `
-    <td class="col-no"></td>
-    <td><input type="text" class="kode-input" value="${kode}" placeholder="Kode Unit" /></td>
-    <td>
-      <select class="status-select" onchange="onStatusChange(this)">
-        <option value="" ${status === "" ? "selected" : ""}>-- Pilih Status --</option>
-        <option value="READY" ${status === "READY" ? "selected" : ""}>Ready / RFU</option>
-        <option value="BD_SCHEDULE" ${status === "BD_SCHEDULE" ? "selected" : ""}>BD - Schedule</option>
-        <option value="BD_UNSCHEDULE" ${status === "BD_UNSCHEDULE" ? "selected" : ""}>BD - Unschedule</option>
-        <option value="STANDBY" ${status === "STANDBY" ? "selected" : ""}>Standby</option>
-      </select>
-    </td>
-    <td><input type="text" class="ket-input" value="${ket}" placeholder="Keterangan perbaikan / kondisi" /></td>
-    <td class="no-print" style="text-align:center;">
-      <button type="button" class="btn-del" onclick="deleteRow(this)" title="Hapus Baris">✕</button>
-    </td>
-  `;
-
-  tbody.appendChild(tr);
-  applyStatusColor(tr.querySelector(".status-select"));
-  renumberRows();
-  updateSummary();
+/* Toolbar */
+.toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: #0f172a;
+  color: #ffffff;
+  padding: 12px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
 }
 
-function deleteRow(btn) {
-  const row = btn.closest("tr");
-  row.remove();
-  renumberRows();
-  updateSummary();
+.toolbar-title {
+  display: flex;
+  flex-direction: column;
 }
 
-function renumberRows() {
-  const rows = document.querySelectorAll("#unit-tbody tr");
-  rows.forEach((row, index) => {
-    row.querySelector(".col-no").textContent = index + 1;
-  });
+.toolbar-title strong {
+  font-size: 16px;
 }
 
-function onStatusChange(selectEl) {
-  applyStatusColor(selectEl);
-  updateSummary();
+.toolbar-title span {
+  font-size: 12px;
+  color: #94a3b8;
 }
 
-function applyStatusColor(selectEl) {
-  selectEl.classList.remove(
-    "status-ready",
-    "status-bd-schedule",
-    "status-bd-unschedule",
-    "status-standby"
-  );
+.toolbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
 
-  switch (selectEl.value) {
-    case "READY":
-      selectEl.classList.add("status-ready");
-      break;
-    case "BD_SCHEDULE":
-      selectEl.classList.add("status-bd-schedule");
-      break;
-    case "BD_UNSCHEDULE":
-      selectEl.classList.add("status-bd-unschedule");
-      break;
-    case "STANDBY":
-      selectEl.classList.add("status-standby");
-      break;
+.btn {
+  border: none;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  color: #ffffff;
+  transition: opacity 0.15s ease;
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
+
+.btn-primary { background-color: #2563eb; }
+.btn-success { background-color: #16a34a; }
+.btn-danger  { background-color: #dc2626; }
+.btn-warning { background-color: #d97706; }
+.btn-secondary { background-color: #475569; }
+
+/* Page Wrapper & A4 Sheet */
+.page-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 20px 12px;
+}
+
+.report-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  background-color: #ffffff;
+  padding: 14mm 14mm;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+}
+
+/* Header */
+.report-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-bottom: 3px solid #0f172a;
+  padding-bottom: 12px;
+  margin-bottom: 14px;
+  gap: 16px;
+}
+
+.header-left h1 {
+  font-size: 22px;
+  line-height: 1.25;
+  letter-spacing: 0.5px;
+  color: #0f172a;
+}
+
+.header-left h2 {
+  font-size: 14px;
+  line-height: 1.3;
+  color: #334155;
+  font-weight: 600;
+  margin-top: 4px;
+}
+
+.header-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 270px;
+}
+
+.meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.meta-row label {
+  font-weight: 600;
+  color: #334155;
+  width: 65px;
+  flex-shrink: 0;
+}
+
+.meta-row input,
+.meta-row select {
+  flex: 1;
+  min-height: 28px;
+  padding: 4px 8px;
+  font-size: 12.5px;
+  line-height: 1.35;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  background-color: #f8fafc;
+}
+
+/* Summary Grid */
+.summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.summary-card {
+  border: 1.5px solid #cbd5e1;
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background-color: #f8fafc;
+}
+
+.summary-card .label {
+  font-size: 11.5px;
+  line-height: 1.3;
+  font-weight: 700;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.summary-card .value-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.summary-card input {
+  width: 52px;
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 700;
+  border: none;
+  background: transparent;
+  outline: none;
+}
+
+.card-total   { border-color: #334155; color: #0f172a; }
+.card-ready   { border-color: #16a34a; background-color: #f0fdf4; color: #166534; }
+.card-bd      { border-color: #dc2626; background-color: #fef2f2; color: #991b1b; }
+.card-standby { border-color: #d97706; background-color: #fffbeb; color: #92400e; }
+
+/* Table */
+.table-container {
+  width: 100%;
+  margin-bottom: 14px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+}
+
+th, td {
+  border: 1px solid #334155;
+  padding: 5px 7px;
+  vertical-align: middle;
+  line-height: 1.35;
+}
+
+th {
+  background-color: #0f172a;
+  color: #ffffff;
+  font-weight: 600;
+  text-align: center;
+}
+
+td.col-no {
+  text-align: center;
+  font-weight: 600;
+}
+
+td input[type="text"],
+td select {
+  width: 100%;
+  min-height: 24px;
+  border: none;
+  background: transparent;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 2px 5px;
+  outline: none;
+  color: #1f2937;
+}
+
+td select.status-select {
+  font-weight: 700;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+/* Status Colors */
+.status-ready { background-color: #dcfce7 !important; color: #166534 !important; }
+.status-bd-schedule { background-color: #fef3c7 !important; color: #92400e !important; }
+.status-bd-unschedule { background-color: #fee2e2 !important; color: #991b1b !important; }
+.status-standby { background-color: #e0f2fe !important; color: #075985 !important; }
+
+.btn-del {
+  background-color: #ef4444;
+  color: #ffffff;
+  border: none;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+/* Note Section */
+.note-section {
+  border: 1px solid #334155;
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin-bottom: 20px;
+}
+
+.note-title {
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1.35;
+  margin-bottom: 8px;
+  color: #0f172a;
+}
+
+.note-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 18px;
+  margin-bottom: 10px;
+}
+
+.note-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  line-height: 1.35;
+  padding: 3px 0;
+}
+
+.note-item label {
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.note-right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.note-item input {
+  width: 44px;
+  min-height: 22px;
+  text-align: center;
+  border: none;
+  border-bottom: 1px solid #64748b;
+  font-weight: 700;
+  font-size: 12.5px;
+  line-height: 1.35;
+  background: transparent;
+  outline: none;
+}
+
+.catatan-box label {
+  display: block;
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+
+.catatan-box textarea {
+  width: 100%;
+  min-height: 68px;
+  border: 1px solid #cbd5e1;
+  border-radius: 4px;
+  padding: 6px 8px;
+  font-size: 12px;
+  line-height: 1.4;
+  resize: vertical;
+  outline: none;
+}
+
+/* Signature Section */
+.signature-section {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+  padding: 0 36px;
+}
+
+.sig-box {
+  text-align: center;
+  width: 210px;
+}
+
+.sig-role {
+  font-size: 12px;
+  line-height: 1.35;
+  color: #334155;
+}
+
+.sig-space {
+  height: 55px;
+}
+
+.sig-name {
+  width: 100%;
+  min-height: 24px;
+  text-align: center;
+  border: none;
+  border-bottom: 1px solid #0f172a;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.35;
+  padding: 2px 4px;
+  background: transparent;
+  outline: none;
+}
+
+.sig-title {
+  font-size: 12px;
+  line-height: 1.35;
+  font-weight: 600;
+  margin-top: 4px;
+  color: #334155;
+}
+
+/* Teks pengganti saat export JPEG / PDF agar tidak terpotong */
+.export-text {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.4;
+  padding: 2px 4px;
+  word-break: break-word;
+}
+
+.exporting .no-print {
+  display: none !important;
+}
+
+/* Print Styles */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 8mm;
+  }
+
+  body {
+    background: #ffffff;
+    padding: 0;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .page-wrapper {
+    padding: 0;
+  }
+
+  .report-sheet {
+    width: 100%;
+    min-height: auto;
+    box-shadow: none;
+    padding: 0;
+    border-radius: 0;
   }
 }
 
-function updateSummary() {
-  const rows = document.querySelectorAll("#unit-tbody tr");
-  let ready = 0;
-  let bdSchedule = 0;
-  let bdUnschedule = 0;
-  let standby = 0;
-
-  rows.forEach((row) => {
-    const val = row.querySelector(".status-select").value;
-    if (val === "READY") ready++;
-    else if (val === "BD_SCHEDULE") bdSchedule++;
-    else if (val === "BD_UNSCHEDULE") bdUnschedule++;
-    else if (val === "STANDBY") standby++;
-  });
-
-  document.getElementById("sum-total").value = rows.length;
-  document.getElementById("sum-ready").value = ready;
-  document.getElementById("sum-bd").value = bdSchedule + bdUnschedule;
-  document.getElementById("sum-standby").value = standby;
-
-  document.getElementById("note-schedule").value = bdSchedule;
-  document.getElementById("note-rfu").value = ready;
-  document.getElementById("note-unschedule").value = bdUnschedule;
-  document.getElementById("note-standby").value = standby;
-}
-
-function resetForm() {
-  if (confirm("Yakin ingin mereset semua isian form ke awal?")) {
-    setTodayDate();
-    document.getElementById("catatan-mekanik").value = "";
-    initTable();
+/* Responsive Mobile */
+@media (max-width: 768px) {
+  .report-sheet {
+    width: 100%;
+    min-height: auto;
+    padding: 14px;
   }
-}
 
-function getFileName(ext) {
-  const tgl = document.getElementById("tanggal").value || "report";
-  return `Daily_Report_Mekanik_AGM101_${tgl}.${ext}`;
-}
+  .report-header {
+    flex-direction: column;
+  }
 
-async function captureReportCanvas() {
-  const area = document.getElementById("report-area");
-  area.classList.add("exporting");
+  .header-meta {
+    width: 100%;
+  }
 
-  const canvas = await html2canvas(area, {
-    scale: 2,
-    useCORS: true,
-    backgroundColor: "#ffffff"
-  });
+  .summary-grid,
+  .note-grid {
+    grid-template-columns: 1fr;
+  }
 
-  area.classList.remove("exporting");
-  return canvas;
-}
+  .table-container {
+    overflow-x: auto;
+  }
 
-async function exportJPEG() {
-  const canvas = await captureReportCanvas();
-  const link = document.createElement("a");
-  link.download = getFileName("jpg");
-  link.href = canvas.toDataURL("image/jpeg", 0.95);
-  link.click();
-}
-
-async function exportPDF() {
-  const canvas = await captureReportCanvas();
-  const imgData = canvas.toDataURL("image/jpeg", 0.95);
-
-  const { jsPDF } = window.jspdf;
-  const pdf = new jsPDF("p", "mm", "a4");
-  const pdfWidth = pdf.internal.pageSize.getWidth();
-  const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
-
-  pdf.addImage(imgData, "JPEG", 0, 0, pdfWidth, pdfHeight);
-  pdf.save(getFileName("pdf"));
+  .signature-section {
+    padding: 0 8px;
+    gap: 16px;
+  }
 }
