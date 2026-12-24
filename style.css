@@ -373,7 +373,6 @@ td select.status-select {
 
 .sig-img {
  position: relative;
-  left: 50%;
   bottom: -5px;
   z-index: 2;
   height: 60px;
