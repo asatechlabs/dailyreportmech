@@ -360,7 +360,16 @@ td select.status-select {
 }
 
 .sig-space {
-  height: 55px;
+  height: 70px; /* Sesuaikan tinggi ruang tanda tangan */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sig-img {
+  max-height: 100%;
+  max-width: 100%;
+  object-fit: contain;
 }
 
 .sig-name {
