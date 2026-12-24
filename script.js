@@ -1,17 +1,17 @@
 // Data awal 12 unit sesuai draft
 const defaultUnits = [
-  "MCT 01/RF 16-050",
-  "MCT 02/RF 16-051",
-  "MCT 03/RF 16-052",
-  "MCT 04/RF 16-053",
-  "MCT 05/RF 16-054",
-  "MCT 06/RF 16-055",
-  "MCT 07/RF 16-056",
-  "MCT 08/RF 16-057",
-  "MCT 09/RF 16-058",
-  "MCT 10/RF 16-059",
-  "MCT 11/RF 16-060",
-  "MCT 12/RF 16-061"
+  "DT MCT01 / RF16-050",
+  "DT MCT02 / RF16-051",
+  "DT MCT03 / RF16-052",
+  "DT MCT04 / RF16-053",
+  "DT MCT05 / RF16-054",
+  "DT MCT06 / RF16-055",
+  "DT MCT07 / RF16-056",
+  "DT MCT08 / RF16-057",
+  "DT MCT09 / RF16-058",
+  "DT MCT10 / RF16-059",
+  "DT MCT11 / RF16-060",
+  "DT MCT12 / RF16-061"
 ];
 
 document.addEventListener("DOMContentLoaded", () => {
