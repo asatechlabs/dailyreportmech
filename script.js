@@ -24,6 +24,29 @@ function setTodayDate() {
   document.getElementById("tanggal").value = today;
 }
 
+function formatTanggalDDMMMYYYY(input) {
+  if (!input) return "";
+
+  const bulan = [
+    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+  ];
+
+  if (typeof input === "string" && /^\d{4}-\d{2}-\d{2}$/.test(input)) {
+    const [tahun, bln, tgl] = input.split("-");
+    return `${tgl} ${bulan[Number(bln) - 1]} ${tahun}`;
+  }
+
+  const date = input instanceof Date ? input : new Date(input);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const tgl = String(date.getDate()).padStart(2, "0");
+  const bln = bulan[date.getMonth()];
+  const tahun = date.getFullYear();
+
+  return `${tgl} ${bln} ${tahun}`;
+}
+
 function initTable() {
   const tbody = document.getElementById("unit-tbody");
   tbody.innerHTML = "";
@@ -137,7 +160,8 @@ function resetForm() {
 }
 
 function getFileName(ext) {
-  const tgl = document.getElementById("tanggal").value || "report";
+  const raw = document.getElementById("tanggal").value;
+  const tgl = raw ? formatTanggalDDMMMYYYY(raw).replace(/\s+/g, "_") : "report";
   return `Daily_Report_Mekanik_AGM101_${tgl}.${ext}`;
 }
 
@@ -156,6 +180,8 @@ function swapFieldsForExport(area) {
     let textVal = "";
     if (el.tagName.toLowerCase() === "select") {
       textVal = el.options[el.selectedIndex]?.text || "";
+    } else if (el.id === "tanggal") {
+      textVal = el.value ? formatTanggalDDMMMYYYY(el.value) : (el.placeholder || "");
     } else if (el.placeholder && !el.value) {
       textVal = el.placeholder;
     } else {
@@ -165,7 +191,6 @@ function swapFieldsForExport(area) {
     replacement.textContent = textVal;
     replacement.className = "export-text";
 
-    // Salin warna status jika ada
     ["status-ready", "status-bd-schedule", "status-bd-unschedule", "status-standby"].forEach((cls) => {
       if (el.classList.contains(cls)) replacement.classList.add(cls);
     });
