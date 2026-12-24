@@ -362,7 +362,7 @@ td select.status-select {
 
 .sig-space {
   position: relative;
-  height: 55px;
+  height: 2px;
   display: flex;
   align-items: flex-end;
   justify-content: center;
