@@ -70,7 +70,7 @@ function addRow(kode = "", status = "", ket = "") {
         <option value="STANDBY" ${status === "STANDBY" ? "selected" : ""}>Standby</option>
       </select>
     </td>
-    <td><input type="text" class="ket-input" value="${ket}" placeholder="Keterangan perbaikan / kondisi" /></td>
+    <td><input type="text" class="ket-input" value="${ket}" placeholder=" - " /></td>
     <td class="no-print" style="text-align:center;">
       <button type="button" class="btn-del" onclick="deleteRow(this)" title="Hapus Baris">✕</button>
     </td>
